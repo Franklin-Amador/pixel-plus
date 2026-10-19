@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pixel Plus</string>
+    <string name="tile_label">Volumen apps</string>
+    <string name="title_app_volume">Volumen por app</string>
+    <string name="service_switch">Mezclador activo</string>
+    <string name="mode_full">Modo completo: se detectan todas las apps que reproducen audio.</string>
+    <string name="mode_basic">Modo básico: solo se detectan las apps que anuncian su sesión de audio (Spotify, YouTube Music, VLC…). Para controlar todas, concede el permiso desde el PC:\n\nadb shell pm grant %1$s android.permission.DUMP</string>
+    <string name="status_playing">Reproduciendo</string>
+    <string name="status_paused">En pausa</string>
+    <string name="status_idle">Sin audio ahora · volumen guardado</string>
+    <string name="title_volume_panel">Panel de volumen</string>
+    <string name="panel_on">Activado: al pulsar los botones de volumen verás el mezclador con cada app que esté sonando. Mantenlos pulsados para subir o bajar seguido.\n\nEn la cámara y en las apps que elijas abajo, los botones hacen lo de siempre (disparar, pasar página…).</string>
+    <string name="panel_off">Desactivado. Actívalo en Accesibilidad → Aplicaciones descargadas → Pixel Plus: volumen y capturas. Si el interruptor está bloqueado: Información de la app → ⋮ → Permitir ajustes restringidos.</string>
+    <string name="panel_open_settings">Abrir ajustes de accesibilidad</string>
+    <string name="panel_no_ringer_access">Para poder poner Silencio desde el panel, Pixel Plus necesita el acceso a Modos. Sin él, el botón solo alterna entre sonido y vibración.</string>
+    <string name="panel_allow_silent">Permitir el modo Silencio</string>
+    <string name="panel_media">Volumen multimedia</string>
+    <string name="panel_open_app">Abrir Pixel Plus</string>
+    <string name="panel_output">Elegir salida de audio</string>
+    <string name="panel_expand">Más volúmenes</string>
+    <string name="panel_collapse">Menos volúmenes</string>
+    <string name="ringer_normal">Sonido activado. Toca para vibrar.</string>
+    <string name="ringer_vibrate">Vibración. Toca para silenciar.</string>
+    <string name="ringer_vibrate_no_silent">Vibración. Toca para activar el sonido.</string>
+    <string name="ringer_silent">Silencio. Toca para activar el sonido.</string>
+    <string name="stream_ring">Tono de llamada</string>
+    <string name="stream_notification">Notificaciones</string>
+    <string name="stream_alarm">Alarmas</string>
+    <string name="stream_call">Llamadas</string>
+    <string name="safety_title" formatted="false">¿Subir más del 60 %?</string>
+    <string name="safety_body">Escuchar a volumen alto durante mucho tiempo puede dañar tu audición.</string>
+    <string name="safety_cancel">Cancelar</string>
+    <string name="safety_allow">Subir</string>
+    <string name="accessibility_label">Pixel Plus: volumen y capturas</string>
+    <string name="accessibility_description">Sustituye el panel de volumen por uno con control por app y permite los atajos «Captura y enviar» y «Bloquear pantalla». Recibe las pulsaciones de los botones de volumen y qué app está en primer plano (para dejar los botones a la cámara y a las apps que elijas), y captura la pantalla solo cuando tú lo pides. No lee el contenido de la pantalla.</string>
+    <string name="screenshot_tile_label">Captura y enviar</string>
+    <string name="screenshot_failed">No se pudo hacer la captura</string>
+    <string name="title_screenshot">Captura y enviar</string>
+    <string name="screenshot_info">Un botón en los ajustes rápidos que captura la pantalla y abre el menú de compartir. La captura no se guarda en la galería. Usa el mismo permiso de accesibilidad que el panel de volumen.</string>
+    <string name="screenshot_add_tile">Añadir a ajustes rápidos</string>
+    <string name="lock_label">Bloquear pantalla</string>
+    <string name="title_lock">Bloquear con doble toque</string>
+    <string name="lock_info">Toca dos veces la parte trasera del teléfono para bloquear la pantalla, desde cualquier sitio. Actívalo en Ajustes → Sistema → Gestos → Quick Tap → Abrir app → engrane junto a Pixel Plus → «Bloquear pantalla». También está al mantener pulsado el icono de la app. Bloquea igual que el botón de encendido (la huella sigue funcionando) y usa el mismo permiso de accesibilidad que el panel de volumen.</string>
+    <string name="version">Versión %1$s</string>
+    <string name="status_ok">Todo activo · modo completo</string>
+    <string name="status_no_ringer_access">Para usar Silencio desde el panel, toca y permite el acceso a Modos.</string>
+    <string name="status_basic">Modo básico: toca para detectar todas las apps</string>
+    <string name="status_no_accessibility">Falta activar la accesibilidad. Toca para activarla.</string>
+    <string name="section_playing">Sonando ahora</string>
+    <string name="section_saved">Volúmenes guardados (%1$d)</string>
+    <string name="section_features">Funciones</string>
+    <string name="feature_panel_sub" formatted="false">Límite del 60 % con audífonos</string>
+    <string name="feature_screenshot_sub">Botón en ajustes rápidos</string>
+    <string name="feature_lock_sub">Doble toque en la parte trasera</string>
+    <string name="feature_mixer_sub">Qué apps se detectan</string>
+    <string name="back">Atrás</string>
+    <string name="percent">%1$d %%</string>
+    <string name="empty_running">Reproduce algo en otra app y aparecerá aquí.</string>
+    <string name="empty_stopped">Activa el mezclador para empezar.</string>
+    <string name="channel_service">Mezclador en segundo plano</string>
+    <string name="notification_title">Volumen por app activo</string>
+    <string name="mixer_reset_hint" formatted="false">Mantén pulsada la tarjeta de una app para volver a su volumen normal (100 %).</string>
+    <string name="reset_done">%1$s vuelve al 100 %%</string>
+    <string name="exclusions_button">Apps con sus propios botones (%1$d)</string>
+    <string name="exclusions_title">Botones de volumen normales en…</string>
+    <string name="exclusions_camera">%1$s · cámara</string>
+    <string name="exclusions_save">Guardar</string>
+</resources>

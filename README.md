@@ -1,0 +1,57 @@
+# Pixel Plus
+
+Funciones extra para Android puro (Pixel 8 Pro), sin root y sin dependencias externas.
+
+## Funciones
+
+- **Volumen por app** (`app/src/main/java/dev/pixelplus/appvolume/`): un deslizador de 0–200 % por app.
+  Aplica un efecto `DynamicsProcessing` a la sesión de audio de cada app, así que funciona
+  aunque suenen varias a la vez.
+- **Panel de volumen** (`volumepanel/`): sustituye el del sistema; pide confirmación al pasar
+  del 60 % solo si el audio sale por audífonos. Mantener pulsado un botón sube o baja seguido.
+  En la cámara y en las apps que elijas, los botones funcionan como siempre.
+- **Captura y enviar** (`screenshot/`): botón de ajustes rápidos que captura y comparte sin guardar.
+- **Bloquear pantalla** (`lockscreen/`): acceso directo de la app, pensado para Quick Tap
+  (doble toque en la parte trasera).
+
+## Versiones
+
+Cada cambio que funciona en el teléfono sube `versionCode`/`versionName` en `app/build.gradle.kts`
+y deja el APK en `releases/PixelPlus-<versión>.apk`.
+
+- **1.0** (2026-10-18): los botones de volumen se dejan a la cámara y a las apps elegidas (disparar, pasar página);
+  restablecer una app al 100 % con pulsación larga; se olvidan los volúmenes de apps desinstaladas; el panel ya no
+  parpadea al cambiar lo que suena; el aviso del 60 % reconoce más adaptadores USB-C; corregido un fallo al apagar y
+  encender el mezclador muy rápido; las capturas recién compartidas ya no se borran mientras se envían.
+- **0.7** (2026-10-18): mantener pulsado un botón de volumen vuelve a subir o bajar seguido.
+- **0.6** (2026-10-13): el botón de modo ya no abre Ajustes sin acceso a Modos (alterna sonido/vibración) y la app avisa para conceder ese acceso y poder usar Silencio.
+- **0.5** (2026-10-11): barras de volumen al estilo de Android 17 (agarradera, icono dentro) en el panel y en el mezclador.
+- **0.4** (2026-10-11): rediseño de la pantalla principal (estado general, mezclador primero, funciones con su detalle).
+- **0.3** (2026-10-11): icono nuevo (módulos con colores de Google, compatible con iconos temáticos).
+- **0.2** (2026-10-11): aviso del 60 % solo con audífonos; bloquear pantalla con Quick Tap.
+- **0.1** (2026-10-07): volumen por app, panel de volumen, captura y enviar.
+
+## Compilar e instalar
+
+Doble clic en `instalar-wifi.bat`: compila, se conecta al teléfono por depuración inalámbrica y lo instala.
+Todo queda en `instalar.log`. `instalar.bat IP:PUERTO` se conecta a una dirección concreta.
+
+La primera vez (o si el teléfono olvida el PC) hay que vincularlo: en el teléfono, Depuración inalámbrica →
+*Vincular con código*, y en el PC `vincular.bat`. Después la conexión es automática aunque cambie el puerto.
+
+A mano:
+
+```bash
+./gradlew.bat assembleRelease
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+Opcional, para detectar todas las apps (no solo las que anuncian su sesión de audio):
+
+```bash
+adb shell pm grant dev.pixelplus android.permission.DUMP
+```
+
+El SDK de Android (y `adb`) está en
+`%LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Local\Android\Sdk`: se instaló desde la app de Claude,
+que guarda su `AppData` ahí. Los scripts lo buscan solos (también en `%LOCALAPPDATA%\Android\Sdk` o `ANDROID_HOME`).

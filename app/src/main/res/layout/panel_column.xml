@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="6dp"
+    android:paddingBottom="8dp">
+
+    <TextView
+        android:id="@+id/value"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:fontFeatureSettings="tnum"
+        android:textColor="@color/panel_on_surface"
+        android:textSize="12sp" />
+
+    <dev.pixelplus.volumepanel.PillSlider
+        android:id="@+id/slider"
+        android:layout_width="56dp"
+        android:layout_height="240dp" />
+</LinearLayout>

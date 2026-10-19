@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Accesos directos al mantener pulsado el icono; Quick Tap también permite elegirlos (engrane junto a Pixel Plus). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_lock"
+        android:shortcutId="lock_screen"
+        android:shortcutShortLabel="@string/lock_label">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="dev.pixelplus.lockscreen.LockActivity"
+            android:targetPackage="dev.pixelplus" />
+    </shortcut>
+</shortcuts>

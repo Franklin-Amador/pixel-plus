@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_background">#FF202124</color>
+    <!-- Colores dinámicos del sistema (Material You), igual que el panel de volumen del Pixel -->
+    <color name="panel_surface">@android:color/system_surface_container_high_light</color>
+    <color name="panel_on_surface">@android:color/system_on_surface_light</color>
+    <color name="panel_on_surface_variant">@android:color/system_on_surface_variant_light</color>
+    <color name="slider_track">@android:color/system_surface_container_highest_light</color>
+    <color name="slider_fill">@android:color/system_primary_light</color>
+    <color name="slider_on_fill">@android:color/system_on_primary_light</color>
+    <color name="slider_mark">@android:color/system_on_surface_variant_light</color>
+    <!-- Pantalla principal: mismos tonos que Ajustes del Pixel -->
+    <color name="home_background">@android:color/system_surface_container_light</color>
+    <color name="card_surface">@android:color/system_surface_bright_light</color>
+    <color name="banner_ok">@android:color/system_primary_container_light</color>
+    <color name="on_banner_ok">@android:color/system_on_primary_container_light</color>
+    <color name="banner_info">@android:color/system_tertiary_container_light</color>
+    <color name="on_banner_info">@android:color/system_on_tertiary_container_light</color>
+    <color name="banner_warn">@android:color/system_error_container_light</color>
+    <color name="on_banner_warn">@android:color/system_on_error_container_light</color>
+</resources>
