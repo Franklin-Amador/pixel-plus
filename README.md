@@ -42,6 +42,7 @@ y deja el APK en `releases/PixelPlus-<versión>.apk`.
 Doble clic en `instalar-wifi.bat`: compila, se conecta al teléfono por depuración inalámbrica y lo instala.
 Cuando una versión funciona en el teléfono, `publicar.bat 1.1` (con su número) copia el APK a `releases/`,
 hace el commit con el mensaje de `commit-msg.txt` y le pone el tag `v1.1`.
+`enviar-apk.bat` deja ese APK en la carpeta Descargas del teléfono (`/sdcard/Download/`).
 Todo queda en `instalar.log`. `instalar.bat IP:PUERTO` se conecta a una dirección concreta.
 
 La primera vez (o si el teléfono olvida el PC) hay que vincularlo: en el teléfono, Depuración inalámbrica →

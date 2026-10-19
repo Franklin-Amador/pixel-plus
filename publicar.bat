@@ -32,7 +32,8 @@ if errorlevel 1 (
     echo RESULTADO: ERROR en el commit >> "%LOG%"
     goto :end
 )
-git tag -a v%VER% -m "Pixel Plus %VER%" >> "%LOG%" 2>&1
+rem Si el tag ya existe (cambios despues de publicar), solo se hace el commit.
+git rev-parse -q --verify refs/tags/v%VER% >nul || git tag -a v%VER% -m "Pixel Plus %VER%" >> "%LOG%" 2>&1
 if exist commit-msg.txt del commit-msg.txt
 echo --- historial >> "%LOG%"
 git log --oneline --decorate -n 3 >> "%LOG%" 2>&1
