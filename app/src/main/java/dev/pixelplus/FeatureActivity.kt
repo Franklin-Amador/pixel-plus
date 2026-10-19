@@ -15,6 +15,7 @@ import android.widget.Button
 import android.widget.TextView
 import dev.pixelplus.appvolume.AppVolumeEngine
 import dev.pixelplus.screenshot.ScreenshotTile
+import dev.pixelplus.volumepanel.BarSize
 import dev.pixelplus.volumepanel.KeyExclusions
 import dev.pixelplus.volumepanel.RingerAccess
 import dev.pixelplus.volumepanel.VolumeKeyService
@@ -73,10 +74,63 @@ class FeatureActivity : Activity() {
             Feature.SCREENSHOT -> getString(R.string.screenshot_info)
             Feature.LOCK -> getString(R.string.lock_info)
         }
-        if (feature == Feature.PANEL) {
-            bindPanelAction()
-            bindExclusions()
+        when (feature) {
+            Feature.PANEL -> {
+                bindPanelAction()
+                bindExclusions()
+                bindBarSize()
+            }
+            Feature.LOCK -> bindLockAction()
+            else -> Unit
         }
+    }
+
+    /**
+     * Bloquear con Quick Tap: el botón lleva a lo que falte, primero la accesibilidad y luego
+     * los ajustes de Quick Tap. Las instrucciones siguen a la vista para que el usuario decida.
+     */
+    private fun bindLockAction() {
+        val action = findViewById<Button>(R.id.action)
+        if (!VolumeKeyService.running) {
+            action.setText(R.string.panel_open_settings)
+            action.setOnClickListener { openAccessibilitySettings() }
+        } else {
+            action.setText(R.string.lock_open_quick_tap)
+            action.setOnClickListener { openQuickTapSettings() }
+        }
+        action.visibility = View.VISIBLE
+    }
+
+    /** Ajustes de Quick Tap del Pixel; si este teléfono no los tiene, los de Gestos o los generales. */
+    private fun openQuickTapSettings() {
+        val candidates = listOf(
+            Intent(QUICK_TAP_SETTINGS),
+            Intent(GESTURE_SETTINGS),
+            Intent(Settings.ACTION_SETTINGS),
+        )
+        val intent = candidates.first { packageManager.resolveActivity(it, PackageManager.ResolveInfoFlags.of(0)) != null }
+        startActivity(intent)
+    }
+
+    /** Tamaño de las barras del panel; al elegirlo se muestra el panel para verlo al momento. */
+    private fun bindBarSize() {
+        val button = findViewById<Button>(R.id.tertiary)
+        button.text = getString(R.string.size_button, getString(BarSize.get(this).label))
+        button.setOnClickListener {
+            val sizes = BarSize.entries
+            val current = sizes.indexOf(BarSize.get(this))
+            AlertDialog.Builder(this)
+                .setTitle(R.string.size_title)
+                .setSingleChoiceItems(sizes.map { getString(it.label) }.toTypedArray(), current) { dialog, index ->
+                    BarSize.set(this, sizes[index])
+                    bindBarSize()
+                    dialog.dismiss()
+                    VolumeKeyService.instance?.previewPanel()
+                }
+                .setNegativeButton(R.string.safety_cancel, null)
+                .show()
+        }
+        button.visibility = View.VISIBLE
     }
 
     /** Botón para elegir en qué apps los botones de volumen funcionan como siempre. */
@@ -158,6 +212,9 @@ class FeatureActivity : Activity() {
 
     companion object {
         private const val EXTRA_FEATURE = "feature"
+        /** Pantalla de Quick Tap en los Pixel (comprobado en el Pixel 8 Pro). */
+        private const val QUICK_TAP_SETTINGS = "com.google.android.settings.gestures.QUICK_TAP_SETTINGS"
+        private const val GESTURE_SETTINGS = "android.settings.GESTURE_SETTINGS"
 
         fun open(context: Context, feature: Feature) {
             context.startActivity(

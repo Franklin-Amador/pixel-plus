@@ -78,9 +78,11 @@
             android:padding="12dp"
             android:tint="@color/panel_on_surface" />
 
+        <!-- Columnas alineadas por abajo: las de apps llevan su icono bajo la barra -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:gravity="bottom"
             android:orientation="horizontal">
 
             <!-- Solo en el panel ampliado: tono, notificaciones, alarma y llamada -->
@@ -98,11 +100,29 @@
                 android:layout_marginHorizontal="6dp"
                 android:background="@color/slider_track" />
 
-            <!-- Volumen multimedia y después cada app que suena -->
+            <!-- Volumen multimedia: la barra principal -->
             <LinearLayout
                 android:id="@+id/media_columns"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+
+            <!-- Separa la barra principal de las de apps; solo si hay apps sonando -->
+            <View
+                android:id="@+id/app_divider"
+                android:layout_width="1dp"
+                android:layout_height="160dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginHorizontal="4dp"
+                android:background="@color/slider_track"
+                android:visibility="gone" />
+
+            <!-- Una barra fina por cada app que suena -->
+            <LinearLayout
+                android:id="@+id/app_columns"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="bottom"
                 android:orientation="horizontal" />
         </LinearLayout>
 

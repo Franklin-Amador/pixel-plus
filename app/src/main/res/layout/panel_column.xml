@@ -16,8 +16,18 @@
         android:textColor="@color/panel_on_surface"
         android:textSize="12sp" />
 
+    <!-- Tamaño real según el ajuste del usuario: lo fija VolumePanel -->
     <dev.pixelplus.volumepanel.PillSlider
         android:id="@+id/slider"
-        android:layout_width="56dp"
-        android:layout_height="240dp" />
+        android:layout_width="52dp"
+        android:layout_height="200dp" />
+
+    <!-- Icono de la app, solo en las barras finas -->
+    <ImageView
+        android:id="@+id/app_icon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginTop="6dp"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
 </LinearLayout>

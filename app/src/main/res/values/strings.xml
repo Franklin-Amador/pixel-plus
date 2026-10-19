@@ -41,7 +41,7 @@
     <string name="screenshot_add_tile">Añadir a ajustes rápidos</string>
     <string name="lock_label">Bloquear pantalla</string>
     <string name="title_lock">Bloquear con doble toque</string>
-    <string name="lock_info">Toca dos veces la parte trasera del teléfono para bloquear la pantalla, desde cualquier sitio. Actívalo en Ajustes → Sistema → Gestos → Quick Tap → Abrir app → engrane junto a Pixel Plus → «Bloquear pantalla». También está al mantener pulsado el icono de la app. Bloquea igual que el botón de encendido (la huella sigue funcionando) y usa el mismo permiso de accesibilidad que el panel de volumen.</string>
+    <string name="lock_info">Toca dos veces la parte trasera del teléfono para bloquear la pantalla, desde cualquier sitio. El botón de abajo te lleva directo a Quick Tap; ahí elige Abrir app → engrane junto a Pixel Plus → «Bloquear pantalla». La ruta completa es Ajustes → Sistema → Gestos → Quick Tap → Abrir app → engrane junto a Pixel Plus → «Bloquear pantalla». También está al mantener pulsado el icono de la app. Bloquea igual que el botón de encendido (la huella sigue funcionando) y usa el mismo permiso de accesibilidad que el panel de volumen.</string>
     <string name="version">Versión %1$s</string>
     <string name="status_ok">Todo activo · modo completo</string>
     <string name="status_no_ringer_access">Para usar Silencio desde el panel, toca y permite el acceso a Modos.</string>
@@ -66,4 +66,10 @@
     <string name="exclusions_title">Botones de volumen normales en…</string>
     <string name="exclusions_camera">%1$s · cámara</string>
     <string name="exclusions_save">Guardar</string>
+    <string name="lock_open_quick_tap">Configurar Quick Tap</string>
+    <string name="size_button">Tamaño de las barras: %1$s</string>
+    <string name="size_title">Tamaño de las barras</string>
+    <string name="size_compact">Compacto</string>
+    <string name="size_normal">Normal</string>
+    <string name="size_large">Grande</string>
 </resources>

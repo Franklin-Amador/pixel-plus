@@ -20,3 +20,5 @@ local.properties
 instalar.log
 lint.log
 git.log
+diag.*
+commit-msg.txt

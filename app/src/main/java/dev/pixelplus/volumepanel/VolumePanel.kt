@@ -48,6 +48,11 @@ class VolumePanel(
     private lateinit var prompt: View
     private lateinit var ringer: ImageView
     private lateinit var mediaColumns: LinearLayout
+    private lateinit var appColumnsLayout: LinearLayout
+    private lateinit var appDivider: View
+    /** Tamaño elegido en la app; se lee al abrir el panel. */
+    private var size = BarSize.NORMAL
+    private val density = service.resources.displayMetrics.density
     private lateinit var master: Column
     private val streamColumns = ArrayList<Pair<Int, Column>>()
     /** Columnas de apps por paquete, para no rehacerlas en cada cambio de reproducción. */
@@ -106,6 +111,12 @@ class VolumePanel(
         prompt = view.findViewById(R.id.safety_prompt)
         ringer = view.findViewById(R.id.ringer)
         mediaColumns = view.findViewById(R.id.media_columns)
+        appColumnsLayout = view.findViewById(R.id.app_columns)
+        appDivider = view.findViewById(R.id.app_divider)
+        size = BarSize.get(service)
+        // Separadores a la medida de las barras.
+        view.findViewById<View>(R.id.divider).layoutParams.height = px(PanelDimens.MAIN_HEIGHT * 0.85f)
+        appDivider.layoutParams.height = px(PanelDimens.MAIN_HEIGHT * 0.8f)
         expandButton = view.findViewById(R.id.expand)
         expandedOnly += listOf(
             view.findViewById(R.id.system_columns),
@@ -198,8 +209,10 @@ class VolumePanel(
         }
     }
 
+    private fun px(dp: Float) = (dp * size.scale * density).roundToInt()
+
     /**
-     * Pone al día las columnas de apps que suenan, detrás de la del volumen multimedia.
+     * Pone al día las barras finas de las apps que suenan, detrás de la del volumen multimedia.
      * Reutiliza las que ya estaban para que el panel no parpadee con cada cambio de reproducción.
      */
     private fun bindApps() {
@@ -213,13 +226,15 @@ class VolumePanel(
         val keep = playing.map { it.first }.toSet()
 
         appColumns.keys.filter { it !in keep }.forEach { pkg ->
-            mediaColumns.removeView(appColumns.remove(pkg)!!.view)
+            appColumnsLayout.removeView(appColumns.remove(pkg)!!.view)
         }
+        appDivider.visibility = if (playing.isEmpty()) View.GONE else View.VISIBLE
         playing.forEachIndexed { index, (pkg, info, label) ->
             val column = appColumns.getOrPut(pkg) {
                 Column(
-                    parent = mediaColumns,
-                    icon = pm.getApplicationIcon(info),
+                    parent = appColumnsLayout,
+                    icon = null,
+                    appIcon = pm.getApplicationIcon(info),
                     iconTinted = false,
                     description = label,
                     min = 0,
@@ -235,10 +250,9 @@ class VolumePanel(
                     onStop = { it.value = store.get(pkg) },
                 )
             }
-            // La posición 0 es la columna del volumen multimedia.
-            if (mediaColumns.getChildAt(index + 1) !== column.view) {
-                mediaColumns.removeView(column.view)
-                mediaColumns.addView(column.view, index + 1)
+            if (appColumnsLayout.getChildAt(index) !== column.view) {
+                appColumnsLayout.removeView(column.view)
+                appColumnsLayout.addView(column.view, index)
             }
             column.set(store.get(pkg))
         }
@@ -298,10 +312,14 @@ class VolumePanel(
         handler.postDelayed(hideRunnable, delay)
     }
 
-    /** Una columna del panel: porcentaje arriba y barra vertical con el icono dentro. */
+    /**
+     * Una columna del panel: porcentaje arriba y barra vertical. Ancha con el icono dentro,
+     * o fina con el icono de la app debajo si se pasa [appIcon].
+     */
     private inner class Column(
         parent: LinearLayout,
         icon: Drawable?,
+        appIcon: Drawable? = null,
         iconTinted: Boolean,
         description: CharSequence,
         min: Int,
@@ -318,6 +336,24 @@ class VolumePanel(
         private val slider = view.findViewById<PillSlider>(R.id.slider)
 
         init {
+            val thin = appIcon != null
+            // Ancho fijo para el porcentaje (el del texto más largo posible): si no, la columna
+            // se ensancha y encoge al pasar de "70 %" a "100 %".
+            valueText.minWidth = valueText.paint.measureText(label(max)).roundToInt() + px(2f)
+            valueText.gravity = Gravity.CENTER_HORIZONTAL
+            slider.layoutParams = slider.layoutParams.apply {
+                width = px(if (thin) PanelDimens.APP_WIDTH else PanelDimens.MAIN_WIDTH)
+                height = px(if (thin) PanelDimens.APP_HEIGHT else PanelDimens.MAIN_HEIGHT)
+            }
+            if (thin) {
+                view.findViewById<ImageView>(R.id.app_icon).apply {
+                    setImageDrawable(appIcon)
+                    layoutParams = layoutParams.apply { width = px(PanelDimens.APP_ICON); height = width }
+                    visibility = View.VISIBLE
+                }
+                // Menos aire entre barras finas.
+                view.setPaddingRelative(px(3f), view.paddingTop, px(3f), view.paddingBottom)
+            }
             slider.icon = icon
             slider.iconTinted = iconTinted
             slider.contentDescription = description

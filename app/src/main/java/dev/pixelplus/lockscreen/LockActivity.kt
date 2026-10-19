@@ -1,9 +1,8 @@
 package dev.pixelplus.lockscreen
 
 import android.app.Activity
-import android.content.Intent
 import android.os.Bundle
-import dev.pixelplus.MainActivity
+import dev.pixelplus.FeatureActivity
 import dev.pixelplus.volumepanel.VolumeKeyService
 
 /**
@@ -20,8 +19,9 @@ class LockActivity : Activity() {
         if (service != null) {
             service.lockScreen()
         } else {
-            // Sin el servicio de accesibilidad no se puede bloquear: se abre la app para activarlo.
-            startActivity(Intent(this, MainActivity::class.java))
+            // Sin el servicio de accesibilidad no se puede bloquear: se abre la explicación de la función,
+            // que avisa del permiso y lleva a activarlo.
+            FeatureActivity.open(this, FeatureActivity.Feature.LOCK)
         }
         finish()
     }

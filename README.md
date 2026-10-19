@@ -9,7 +9,8 @@ Funciones extra para Android puro (Pixel 8 Pro), sin root y sin dependencias ext
   aunque suenen varias a la vez.
 - **Panel de volumen** (`volumepanel/`): sustituye el del sistema; pide confirmación al pasar
   del 60 % solo si el audio sale por audífonos. Mantener pulsado un botón sube o baja seguido.
-  En la cámara y en las apps que elijas, los botones funcionan como siempre.
+  En la cámara y en las apps que elijas, los botones funcionan como siempre. La barra multimedia es la
+  principal; cada app que suena tiene una barra fina con su icono debajo. El tamaño se elige en la app.
 - **Captura y enviar** (`screenshot/`): botón de ajustes rápidos que captura y comparte sin guardar.
 - **Bloquear pantalla** (`lockscreen/`): acceso directo de la app, pensado para Quick Tap
   (doble toque en la parte trasera).
@@ -19,6 +20,11 @@ Funciones extra para Android puro (Pixel 8 Pro), sin root y sin dependencias ext
 Cada cambio que funciona en el teléfono sube `versionCode`/`versionName` en `app/build.gradle.kts`
 y deja el APK en `releases/PixelPlus-<versión>.apk`.
 
+- **1.1** (2026-10-18): nuevo estilo del panel (barra multimedia principal y barras finas por app con su icono);
+  tamaño de las barras a elegir en la app (compacto, normal o grande) con vista previa; botón directo a los ajustes
+  de Quick Tap en «Bloquear pantalla», y si falta la accesibilidad el atajo abre esa explicación en vez de la app;
+  las barras se deslizan suave siguiendo el dedo y el volumen del sistema vibra levemente en cada paso;
+  las columnas ya no cambian de ancho con el porcentaje.
 - **1.0** (2026-10-18): los botones de volumen se dejan a la cámara y a las apps elegidas (disparar, pasar página);
   restablecer una app al 100 % con pulsación larga; se olvidan los volúmenes de apps desinstaladas; el panel ya no
   parpadea al cambiar lo que suena; el aviso del 60 % reconoce más adaptadores USB-C; corregido un fallo al apagar y
@@ -34,6 +40,8 @@ y deja el APK en `releases/PixelPlus-<versión>.apk`.
 ## Compilar e instalar
 
 Doble clic en `instalar-wifi.bat`: compila, se conecta al teléfono por depuración inalámbrica y lo instala.
+Cuando una versión funciona en el teléfono, `publicar.bat 1.1` (con su número) copia el APK a `releases/`,
+hace el commit con el mensaje de `commit-msg.txt` y le pone el tag `v1.1`.
 Todo queda en `instalar.log`. `instalar.bat IP:PUERTO` se conecta a una dirección concreta.
 
 La primera vez (o si el teléfono olvida el PC) hay que vincularlo: en el teléfono, Depuración inalámbrica →

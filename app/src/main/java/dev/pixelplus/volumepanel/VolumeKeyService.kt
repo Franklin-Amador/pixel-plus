@@ -83,6 +83,12 @@ class VolumeKeyService : AccessibilityService() {
         ScreenshotSharer.captureAndShare(this)
     }
 
+    /** Vuelve a abrir el panel con el estilo actual, p. ej. tras cambiar el tamaño de las barras. */
+    fun previewPanel() {
+        panel.dismiss()
+        panel.show()
+    }
+
     /** Bloquea la pantalla como el botón de encendido (la huella sigue funcionando). */
     fun lockScreen() {
         panel.dismiss()

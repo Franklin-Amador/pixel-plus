@@ -1,5 +1,6 @@
 package dev.pixelplus.volumepanel
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -8,10 +9,12 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.util.AttributeSet
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.animation.DecelerateInterpolator
 import android.widget.SeekBar
 import dev.pixelplus.R
 import kotlin.math.abs
@@ -26,6 +29,10 @@ import kotlin.math.roundToInt
  *
  * En horizontal no se adueña del toque hasta que el gesto es claramente horizontal,
  * para no estorbar al desplazarse por una lista vertical.
+ *
+ * Movimiento suave: al arrastrar, la barra sigue al dedo sin saltos aunque el valor vaya por
+ * pasos (el volumen multimedia solo tiene 25), y los cambios desde fuera se animan. Si hay pocos
+ * pasos, cada uno da un toque de vibración al arrastrar.
  */
 class PillSlider @JvmOverloads constructor(
     context: Context,
@@ -54,8 +61,15 @@ class PillSlider @JvmOverloads constructor(
     var value = 0
         set(v) {
             field = v.coerceIn(min, max)
-            invalidate()
+            // Mientras el dedo arrastra, la barra sigue al dedo; si no, se desliza hasta el valor.
+            if (fingerFraction == null) slideTo(fraction(field))
         }
+
+    /** Posición dibujada (0–1). Va detrás de [value] con una animación corta. */
+    private var shown = 0f
+    /** Posición del dedo mientras arrastra, sin redondear al paso. */
+    private var fingerFraction: Float? = null
+    private var animator: ValueAnimator? = null
 
     private val vertical =
         attrs?.getAttributeIntValue(ANDROID_NS, "orientation", VERTICAL) != HORIZONTAL
@@ -93,13 +107,33 @@ class PillSlider @JvmOverloads constructor(
     private val length get() = (if (vertical) height else width).toFloat()
 
     /** Centro de la agarradera a lo largo de la barra para un valor dado. */
-    private fun position(v: Int) = handleThickness / 2 + fraction(v) * (length - handleThickness)
+    private fun position(v: Int) = positionOf(fraction(v))
+
+    private fun positionOf(f: Float) = handleThickness / 2 + f * (length - handleThickness)
+
+    /** Vibración por paso solo si son pocos (volúmenes del sistema), no en el 0–200 % de las apps. */
+    private val tickSteps get() = max - min in 2..MAX_TICK_STEPS
+
+    private fun slideTo(target: Float) {
+        animator?.cancel()
+        if (!isAttachedToWindow || !isLaidOut) {
+            shown = target
+            invalidate()
+            return
+        }
+        animator = ValueAnimator.ofFloat(shown, target).apply {
+            duration = SLIDE_MS
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { shown = it.animatedValue as Float; invalidate() }
+            start()
+        }
+    }
 
     override fun onDraw(canvas: Canvas) {
         val thickness = (if (vertical) width else height) - 2 * overhang
         // Esquinas suaves en los extremos, como el panel de Android 17 (no una píldora completa).
         val outerRadius = thickness * 0.3f
-        val handle = position(value)
+        val handle = positionOf(shown)
         val handleEdge = handleThickness / 2 + gap
 
         drawSegment(canvas, 0f, handle - handleEdge, outerRadius, innerRadius, fillPaint)
@@ -172,12 +206,13 @@ class PillSlider @JvmOverloads constructor(
                 // Un toque sin arrastrar también fija el valor.
                 if (!dragging) startDrag(event)
                 performClick()
-                dragging = false
+                endDrag()
                 listener?.onStop()
             }
             MotionEvent.ACTION_CANCEL -> {
-                if (dragging) listener?.onStop()
-                dragging = false
+                val was = dragging
+                endDrag()
+                if (was) listener?.onStop()
             }
         }
         return true
@@ -185,8 +220,18 @@ class PillSlider @JvmOverloads constructor(
 
     override fun performClick(): Boolean = super.performClick()
 
+    /** Al soltar, la barra se acomoda en el paso real. */
+    private fun endDrag() {
+        dragging = false
+        if (fingerFraction != null) {
+            fingerFraction = null
+            slideTo(fraction(value))
+        }
+    }
+
     private fun startDrag(event: MotionEvent) {
         dragging = true
+        animator?.cancel()
         parent?.requestDisallowInterceptTouchEvent(true)
         listener?.onStart()
         updateFromTouch(event)
@@ -194,14 +239,19 @@ class PillSlider @JvmOverloads constructor(
 
     private fun updateFromTouch(event: MotionEvent) {
         val along = if (vertical) height - event.y else event.x
-        val f = (along - handleThickness / 2) / (length - handleThickness).coerceAtLeast(1f)
-        setFromUser((min + f.coerceIn(0f, 1f) * (max - min)).roundToInt())
+        val f = ((along - handleThickness / 2) / (length - handleThickness).coerceAtLeast(1f)).coerceIn(0f, 1f)
+        fingerFraction = f
+        shown = f
+        invalidate()
+        setFromUser((min + f * (max - min)).roundToInt())
     }
 
     private fun setFromUser(v: Int) {
         val clamped = v.coerceIn(min, max)
         if (clamped == value) return
         value = clamped
+        // Un toque leve por grada, como el panel del sistema.
+        if (tickSteps) performHapticFeedback(HapticFeedbackConstants.SEGMENT_FREQUENT_TICK)
         listener?.onChange(clamped)
     }
 
@@ -234,5 +284,7 @@ class PillSlider @JvmOverloads constructor(
         const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
         const val HORIZONTAL = 0
         const val VERTICAL = 1
+        const val MAX_TICK_STEPS = 40
+        const val SLIDE_MS = 140L
     }
 }
