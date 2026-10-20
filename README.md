@@ -20,6 +20,10 @@ Funciones extra para Android puro (Pixel 8 Pro), sin root y sin dependencias ext
 Cada cambio que funciona en el teléfono sube `versionCode`/`versionName` en `app/build.gradle.kts`
 y deja el APK en `releases/PixelPlus-<versión>.apk`.
 
+- **1.2** (2026-10-20): al bloquear con Quick Tap y desbloquear se vuelve a la app donde estabas. Quick Tap abre el
+  atajo con `FLAG_ACTIVITY_TASK_ON_HOME`, así que al cerrarse Android ponía el inicio; ahora, tras bloquear, la app
+  de antes se trae al frente detrás de la pantalla de bloqueo. Explicación de las barras de 0 a 200 % en el detalle
+  de «Volumen por app».
 - **1.1** (2026-10-18): nuevo estilo del panel (barra multimedia principal y barras finas por app con su icono);
   tamaño de las barras a elegir en la app (compacto, normal o grande) con vista previa; botón directo a los ajustes
   de Quick Tap en «Bloquear pantalla», y si falta la accesibilidad el atajo abre esa explicación en vez de la app;
@@ -43,6 +47,16 @@ Doble clic en `instalar-wifi.bat`: compila, se conecta al teléfono por depuraci
 Cuando una versión funciona en el teléfono, `publicar.bat 1.1` (con su número) copia el APK a `releases/`,
 hace el commit con el mensaje de `commit-msg.txt` y le pone el tag `v1.1`.
 `enviar-apk.bat` deja ese APK en la carpeta Descargas del teléfono (`/sdcard/Download/`).
+
+Otros scripts (todos dejan su `.log` junto a ellos):
+- `conectar.bat`: comprueba la conexión y se conecta solo al teléfono vinculado que encuentre en la red.
+- `lint.bat`: análisis completo de lint.
+- `log-bloqueo.bat` y `prueba-bloqueo.bat`: diagnóstico del bloqueo con Quick Tap (registros con la etiqueta
+  `PixelPlusLock`; la prueba imita a Quick Tap con `am start -f 0x1000c000`).
+
+Si la conexión inalámbrica falla aunque el teléfono aparezca en la red, el teléfono olvidó el PC: hay que volver a
+vincular (o conectar por USB). Para evitarlo, en Opciones de desarrollador activar «Desactivar tiempo de espera de
+autorización de ADB».
 Todo queda en `instalar.log`. `instalar.bat IP:PUERTO` se conecta a una dirección concreta.
 
 La primera vez (o si el teléfono olvida el PC) hay que vincularlo: en el teléfono, Depuración inalámbrica →

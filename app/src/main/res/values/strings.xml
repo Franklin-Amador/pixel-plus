@@ -10,7 +10,7 @@
     <string name="status_paused">En pausa</string>
     <string name="status_idle">Sin audio ahora · volumen guardado</string>
     <string name="title_volume_panel">Panel de volumen</string>
-    <string name="panel_on">Activado: al pulsar los botones de volumen verás el mezclador con cada app que esté sonando. Mantenlos pulsados para subir o bajar seguido.\n\nEn la cámara y en las apps que elijas abajo, los botones hacen lo de siempre (disparar, pasar página…).</string>
+    <string name="panel_on" formatted="false">Activado: al pulsar los botones de volumen verás el mezclador con cada app que esté sonando. Mantenlos pulsados para subir o bajar seguido.\n\nLa barra ancha es el volumen multimedia; las finas, una por app, van de 0 a 200 %: el 100 % es el volumen normal de esa app y por encima suena más fuerte que las demás.\n\nEn la cámara y en las apps que elijas abajo, los botones hacen lo de siempre (disparar, pasar página…).</string>
     <string name="panel_off">Desactivado. Actívalo en Accesibilidad → Aplicaciones descargadas → Pixel Plus: volumen y capturas. Si el interruptor está bloqueado: Información de la app → ⋮ → Permitir ajustes restringidos.</string>
     <string name="panel_open_settings">Abrir ajustes de accesibilidad</string>
     <string name="panel_no_ringer_access">Para poder poner Silencio desde el panel, Pixel Plus necesita el acceso a Modos. Sin él, el botón solo alterna entre sonido y vibración.</string>
@@ -66,6 +66,7 @@
     <string name="exclusions_title">Botones de volumen normales en…</string>
     <string name="exclusions_camera">%1$s · cámara</string>
     <string name="exclusions_save">Guardar</string>
+    <string name="app_volume_explained" formatted="false">Cada app que suena tiene su propia barra, de 0 a 200 %. El 100 % (el punto en la barra) es su volumen normal: por debajo suena más bajo que las demás y por encima más fuerte, con un limitador para que no distorsione. La barra multimedia sube o baja todo a la vez; estas ajustan cada app dentro de ese volumen.</string>
     <string name="lock_open_quick_tap">Configurar Quick Tap</string>
     <string name="size_button">Tamaño de las barras: %1$s</string>
     <string name="size_title">Tamaño de las barras</string>

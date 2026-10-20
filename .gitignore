@@ -23,3 +23,6 @@ git.log
 diag.*
 commit-msg.txt
 enviar.log
+conexion.log
+bloqueo.log
+prueba.log

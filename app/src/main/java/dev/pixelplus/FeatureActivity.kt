@@ -63,9 +63,12 @@ class FeatureActivity : Activity() {
             if (needsWarning && !VolumeKeyService.running) View.VISIBLE else View.GONE
 
         findViewById<TextView>(R.id.body).text = when (feature) {
+            // Primero qué es la barra de 0 a 200 %, luego qué apps se detectan y cómo restablecer.
             Feature.MIXER ->
-                (if (AppVolumeEngine.hasDumpPermission(this)) getString(R.string.mode_full)
-                else getString(R.string.mode_basic, packageName)) + "\n\n" + getString(R.string.mixer_reset_hint)
+                getString(R.string.app_volume_explained) + "\n\n" +
+                    (if (AppVolumeEngine.hasDumpPermission(this)) getString(R.string.mode_full)
+                    else getString(R.string.mode_basic, packageName)) +
+                    "\n\n" + getString(R.string.mixer_reset_hint)
             Feature.PANEL -> when {
                 !VolumeKeyService.running -> getString(R.string.panel_off)
                 !RingerAccess.granted(this) -> getString(R.string.panel_on) + "\n\n" + getString(R.string.panel_no_ringer_access)

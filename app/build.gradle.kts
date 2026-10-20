@@ -12,8 +12,8 @@ android {
         // Solo para el Pixel 8 Pro con Android reciente: sin código de compatibilidad.
         minSdk = 35
         targetSdk = 37
-        versionCode = 9
-        versionName = "1.1"
+        versionCode = 10
+        versionName = "1.2"
     }
 
     buildTypes {
