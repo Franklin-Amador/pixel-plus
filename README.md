@@ -6,7 +6,7 @@ Funciones extra para Android puro (Pixel 8 Pro), sin root y sin dependencias ext
 
 - **Volumen por app** (`app/src/main/java/dev/pixelplus/appvolume/`): un deslizador de 0–200 % por app.
   Aplica un efecto `DynamicsProcessing` a la sesión de audio de cada app, así que funciona
-  aunque suenen varias a la vez.
+  aunque suenen varias a la vez. Altavoz y audífonos pueden tener volúmenes distintos.
 - **Panel de volumen** (`volumepanel/`): sustituye el del sistema; pide confirmación al pasar
   del 60 % solo si el audio sale por audífonos. Mantener pulsado un botón sube o baja seguido.
   En la cámara y en las apps que elijas, los botones funcionan como siempre. La barra multimedia es la
@@ -14,6 +14,32 @@ Funciones extra para Android puro (Pixel 8 Pro), sin root y sin dependencias ext
 - **Captura y enviar** (`screenshot/`): botón de ajustes rápidos que captura y comparte sin guardar.
 - **Bloquear pantalla** (`lockscreen/`): acceso directo de la app, pensado para Quick Tap
   (doble toque en la parte trasera).
+
+## Instalar
+
+Requisitos: Android 15 o superior. Está pensada y probada en un Pixel 8 Pro con Android 17; en otros teléfonos puede
+no comportarse igual.
+
+1. Descarga el APK de la versión más alta de [`releases/`](releases/) y ábrelo en el teléfono (Android pedirá permiso
+   para instalar apps de origen desconocido).
+2. Abre Pixel Plus y activa las funciones que quieras; la app indica el permiso que necesita cada una.
+3. Si Android no deja activar el servicio de accesibilidad por ser una app instalada a mano: Ajustes → Apps →
+   Pixel Plus → menú ⋮ → *Permitir ajustes restringidos*.
+
+Los APK van firmados con una clave de depuración: es una app de uso personal, fuera de Play Store. Si compilas tu
+propia copia, desinstala antes la publicada (la firma será distinta).
+
+## Permisos y privacidad
+
+La app no pide permiso de Internet: nada sale del teléfono salvo lo que compartas tú.
+
+| Permiso | Para qué |
+| --- | --- |
+| Accesibilidad | Botones de volumen, bloquear pantalla y capturar. Solo recibe qué app está al frente, no su contenido. |
+| Notificaciones | El aviso fijo del servicio de volumen por app. |
+| Acceso a Modos («No molestar») | Poner el teléfono en silencio desde el panel. |
+| Ver todas las apps | Mostrar el nombre y el icono de las apps que suenan. |
+| `DUMP` (opcional, por ADB) | Detectar también las apps que no anuncian su sesión de audio. |
 
 ## Versiones
 
@@ -44,33 +70,35 @@ y deja el APK en `releases/PixelPlus-<versión>.apk`.
 - **0.2** (2026-10-11): aviso del 60 % solo con audífonos; bloquear pantalla con Quick Tap.
 - **0.1** (2026-10-07): volumen por app, panel de volumen, captura y enviar.
 
-## Compilar e instalar
+## Compilar
 
-Doble clic en `instalar-wifi.bat`: compila, se conecta al teléfono por depuración inalámbrica y lo instala.
-Cuando una versión funciona en el teléfono, `publicar.bat 1.1` (con su número) copia el APK a `releases/`,
-hace el commit con el mensaje de `commit-msg.txt` y le pone el tag `v1.1`.
-`enviar-apk.bat` deja ese APK en la carpeta Descargas del teléfono (`/sdcard/Download/`).
-
-Otros scripts (todos dejan su `.log` junto a ellos):
-- `conectar.bat`: comprueba la conexión y se conecta solo al teléfono vinculado que encuentre en la red.
-- `lint.bat`: análisis completo de lint.
-- `log-bloqueo.bat` y `prueba-bloqueo.bat`: diagnóstico del bloqueo con Quick Tap (registros con la etiqueta
-  `PixelPlusLock`; la prueba imita a Quick Tap con `am start -f 0x1000c000`).
-
-Si la conexión inalámbrica falla aunque el teléfono aparezca en la red, el teléfono olvidó el PC: hay que volver a
-vincular (o conectar por USB). Para evitarlo, en Opciones de desarrollador activar «Desactivar tiempo de espera de
-autorización de ADB».
-Todo queda en `instalar.log`. `instalar.bat IP:PUERTO` se conecta a una dirección concreta.
-
-La primera vez (o si el teléfono olvida el PC) hay que vincularlo: en el teléfono, Depuración inalámbrica →
-*Vincular con código*, y en el PC `vincular.bat`. Después la conexión es automática aunque cambie el puerto.
-
-A mano:
+Hace falta JDK 17 o superior y el SDK de Android (plataforma 37 y build-tools 37.0.0), indicado con `ANDROID_HOME`
+o en `local.properties` (`sdk.dir=...`). No hace falta Android Studio.
 
 ```bash
-./gradlew.bat assembleRelease
+./gradlew assembleRelease
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
+
+El APK queda en `app/build/outputs/apk/release/`.
+
+## Scripts para Windows
+
+- `vincular.bat`: vincula el teléfono con el PC (solo la primera vez, o si el teléfono lo olvida). En el teléfono:
+  Depuración inalámbrica → *Vincular con código*.
+- `instalar-wifi.bat`: compila, se conecta por depuración inalámbrica y lo instala. `instalar.bat IP:PUERTO` se
+  conecta a una dirección concreta.
+- `conectar.bat`: comprueba la conexión y se conecta al teléfono vinculado que encuentre en la red.
+- `publicar.bat 1.1`: cierra una versión que ya funciona: copia el APK a `releases/`, hace el commit con el mensaje
+  de `commit-msg.txt` y pone el tag `v1.1`.
+- `enviar-apk.bat`: deja el APK de la versión actual en la carpeta Descargas del teléfono.
+- `lint.bat`: análisis completo de lint.
+- `log-bloqueo.bat` y `prueba-bloqueo.bat`: diagnóstico del bloqueo con Quick Tap (etiqueta `PixelPlusLock`).
+
+Buscan `adb` en `ANDROID_HOME` o en `%LOCALAPPDATA%\Android\Sdk` y dejan su resultado en un `.log`.
+
+Si la conexión inalámbrica falla aunque el teléfono aparezca en la red, hay que volver a vincular (o conectar por
+USB). Para evitarlo, activar en Opciones de desarrollador «Desactivar tiempo de espera de autorización de ADB».
 
 Opcional, para detectar todas las apps (no solo las que anuncian su sesión de audio):
 
@@ -78,6 +106,7 @@ Opcional, para detectar todas las apps (no solo las que anuncian su sesión de a
 adb shell pm grant dev.pixelplus android.permission.DUMP
 ```
 
-El SDK de Android (y `adb`) está en
-`%LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Local\Android\Sdk`: se instaló desde la app de Claude,
-que guarda su `AppData` ahí. Los scripts lo buscan solos (también en `%LOCALAPPDATA%\Android\Sdk` o `ANDROID_HOME`).
+## Desarrollo
+
+Las reglas del proyecto, el mapa del código y las trampas conocidas de Android 17 están en [AGENTS.md](AGENTS.md)
+(lo leen los asistentes de código, y sirve igual para personas).
