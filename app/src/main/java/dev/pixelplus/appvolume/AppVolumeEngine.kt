@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
 import android.media.audiofx.AudioEffect
@@ -28,6 +30,7 @@ object AppVolumeEngine {
     private const val TAG = "AppVolume"
     private const val SCAN_DELAY_MS = 250L
     private const val STOP_TIMEOUT_MS = 2000L
+    private const val ROUTE_DELAY_MS = 400L
 
     fun interface Listener {
         fun onChanged()
@@ -85,6 +88,7 @@ object AppVolumeEngine {
         }
         appContext.registerReceiver(sessionReceiver, filter, null, handler, Context.RECEIVER_EXPORTED)
         audioManager().registerAudioPlaybackCallback(playbackCallback, handler)
+        audioManager().registerAudioDeviceCallback(deviceCallback, handler)
         running = true
         scheduleScan()
     }
@@ -94,6 +98,7 @@ object AppVolumeEngine {
         running = false
         appContext.unregisterReceiver(sessionReceiver)
         audioManager().unregisterAudioPlaybackCallback(playbackCallback)
+        audioManager().unregisterAudioDeviceCallback(deviceCallback)
         handler.post {
             effects.values.forEach { it.release() }
             effects.clear()
@@ -108,9 +113,11 @@ object AppVolumeEngine {
         thread.quitSafely()
     }
 
-    /** Guarda el volumen y, si el servicio está activo, lo aplica al momento. */
-    fun setVolume(context: Context, pkg: String, percent: Int) {
-        VolumeStore(context).set(pkg, percent)
+    /** Guarda el volumen (de la salida indicada, o la actual) y, si el servicio está activo, lo aplica al momento. */
+    fun setVolume(context: Context, pkg: String, percent: Int, output: Output? = null) {
+        VolumeStore(context).set(pkg, percent, output ?: AudioOutput.current(context.getSystemService(AudioManager::class.java)))
+        // Aunque el motor esté parado, la pantalla debe reflejar el cambio (p. ej. el hecho desde el panel).
+        notifyListeners()
         if (!running) return
         handler.post {
             sessions.filterValues { it == pkg }.keys.forEach { apply(it, pkg) }
@@ -139,6 +146,23 @@ object AppVolumeEngine {
         override fun onPlaybackConfigChanged(configs: MutableList<AudioPlaybackConfiguration>) {
             scheduleScan()
         }
+    }
+
+    /** Al conectar o quitar unos audífonos, cada sesión pasa al volumen de su nueva salida. */
+    private val deviceCallback = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(addedDevices: Array<AudioDeviceInfo>) = reapplyLater()
+        override fun onAudioDevicesRemoved(removedDevices: Array<AudioDeviceInfo>) = reapplyLater()
+    }
+
+    private val reapplyRunnable = Runnable {
+        sessions.forEach { (session, pkg) -> apply(session, pkg) }
+        notifyListeners()
+    }
+
+    /** El enrutado tarda un instante en cambiar tras el evento: se reaplica pasado un momento. */
+    private fun reapplyLater() {
+        handler.removeCallbacks(reapplyRunnable)
+        handler.postDelayed(reapplyRunnable, ROUTE_DELAY_MS)
     }
 
     private val scanRunnable = Runnable { scan() }

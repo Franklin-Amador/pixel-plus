@@ -20,6 +20,9 @@ Funciones extra para Android puro (Pixel 8 Pro), sin root y sin dependencias ext
 Cada cambio que funciona en el teléfono sube `versionCode`/`versionName` en `app/build.gradle.kts`
 y deja el APK en `releases/PixelPlus-<versión>.apk`.
 
+- **1.3** (2026-10-26): volumen por app distinto según la salida de audio. Cada tarjeta del mezclador tiene un selector
+  «Altavoz / Audífonos»; los audífonos (cable, USB o Bluetooth) usan su propio volumen y, si no se les da uno, el del
+  altavoz. Al conectar o quitar unos audífonos, las apps que suenan pasan solas al volumen de su nueva salida.
 - **1.2** (2026-10-20): al bloquear con Quick Tap y desbloquear se vuelve a la app donde estabas. Quick Tap abre el
   atajo con `FLAG_ACTIVITY_TASK_ON_HOME`, así que al cerrarse Android ponía el inicio; ahora, tras bloquear, la app
   de antes se trae al frente detrás de la pantalla de bloqueo. Explicación de las barras de 0 a 200 % en el detalle

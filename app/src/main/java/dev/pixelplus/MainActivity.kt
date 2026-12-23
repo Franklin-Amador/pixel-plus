@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
+import android.media.AudioManager
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -16,6 +17,8 @@ import android.widget.Toast
 import dev.pixelplus.FeatureActivity.Feature
 import dev.pixelplus.appvolume.AppVolumeEngine
 import dev.pixelplus.appvolume.AppVolumeService
+import dev.pixelplus.appvolume.AudioOutput
+import dev.pixelplus.appvolume.Output
 import dev.pixelplus.appvolume.VolumeStore
 import dev.pixelplus.volumepanel.PillSlider
 import dev.pixelplus.volumepanel.RingerAccess
@@ -92,11 +95,11 @@ class MainActivity : Activity() {
 
     /** Borra los volúmenes guardados de apps que ya no están instaladas. */
     private fun forgetUninstalled() {
-        store.customized().keys
+        store.customized()
             .filter { pkg -> runCatching { packageManager.getApplicationInfo(pkg, 0) }.isFailure }
             .forEach { pkg ->
                 rows.remove(pkg)?.let { (it.view.parent as? LinearLayout)?.removeView(it.view) }
-                store.set(pkg, VolumeStore.DEFAULT)
+                store.clear(pkg)
             }
     }
 
@@ -113,7 +116,7 @@ class MainActivity : Activity() {
 
         val active = AppVolumeEngine.activeApps.keys
         val playing = AppVolumeEngine.playingApps
-        val packages = (active + store.customized().keys).filter { it != packageName }
+        val packages = (active + store.customized()).filter { it != packageName }
 
         rows.keys.filter { it !in packages }.forEach { pkg ->
             val view = rows.remove(pkg)!!.view
@@ -131,6 +134,7 @@ class MainActivity : Activity() {
         saved.forEach { it.status.setText(R.string.status_idle) }
         place(appList, current)
         place(savedList, saved)
+        sorted.forEach { it.refresh() }
 
         emptyHint.visibility = if (current.isEmpty()) View.VISIBLE else View.GONE
         emptyHint.setText(if (AppVolumeEngine.running) R.string.empty_running else R.string.empty_stopped)
@@ -197,35 +201,69 @@ class MainActivity : Activity() {
         view.findViewById<TextView>(R.id.label).text = label
         val percentText = view.findViewById<TextView>(R.id.percent)
         val slider = view.findViewById<PillSlider>(R.id.seek)
+        val outputChip = view.findViewById<TextView>(R.id.output)
+
+        val audio = getSystemService(AudioManager::class.java)
+        // Salida cuyo volumen edita la barra; empieza en la que suena ahora.
+        var profile = AudioOutput.current(audio)
+        var activeOutput = profile
+        var touching = false
+        fun showProfile() {
+            outputChip.setText(if (profile == Output.HEADPHONES) R.string.output_headphones else R.string.output_speaker)
+            outputChip.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                if (profile == Output.HEADPHONES) R.drawable.ic_headphones else R.drawable.ic_speaker, 0, 0, 0
+            )
+            slider.value = store.get(pkg, profile)
+            percentText.text = getString(R.string.percent, slider.value)
+        }
 
         slider.contentDescription = label
         slider.max = VolumeStore.MAX
         // Punto en el 100 %: el volumen normal de la app.
         slider.markValue = VolumeStore.DEFAULT
-        slider.value = store.get(pkg)
-        percentText.text = getString(R.string.percent, slider.value)
+        showProfile()
+        outputChip.setOnClickListener {
+            profile = if (profile == Output.HEADPHONES) Output.SPEAKER else Output.HEADPHONES
+            showProfile()
+        }
         slider.listener = object : PillSlider.Listener {
+            override fun onStart() {
+                touching = true
+            }
+
             override fun onChange(value: Int) {
                 // Facilita volver exactamente al volumen normal.
                 val percent = if (value in 95..105) VolumeStore.DEFAULT else value
                 percentText.text = getString(R.string.percent, percent)
-                AppVolumeEngine.setVolume(this@MainActivity, pkg, percent)
+                AppVolumeEngine.setVolume(this@MainActivity, pkg, percent, profile)
             }
 
             override fun onStop() {
-                slider.value = store.get(pkg)
+                touching = false
+                slider.value = store.get(pkg, profile)
             }
         }
-        // Pulsación larga en la tarjeta: vuelve al volumen normal de la app.
+        // Vuelve a leer lo guardado (lo cambiado desde el panel) y sigue a la salida activa si cambia.
+        val refresh = {
+            if (!touching) {
+                val now = AudioOutput.current(audio)
+                if (now != activeOutput) {
+                    activeOutput = now
+                    profile = now
+                }
+                showProfile()
+            }
+        }
+        // Pulsación larga en la tarjeta: vuelve al volumen normal de la app en la salida que se edita.
         view.setOnLongClickListener {
-            AppVolumeEngine.setVolume(this, pkg, VolumeStore.DEFAULT)
+            AppVolumeEngine.setVolume(this, pkg, VolumeStore.DEFAULT, profile)
             slider.value = VolumeStore.DEFAULT
             percentText.text = getString(R.string.percent, VolumeStore.DEFAULT)
             Toast.makeText(this, getString(R.string.reset_done, label), Toast.LENGTH_SHORT).show()
             render()
             true
         }
-        return Row(pkg, label, view, view.findViewById(R.id.status))
+        return Row(pkg, label, view, view.findViewById(R.id.status), refresh)
     }
 
     private fun appInfo(pkg: String): Pair<String, Drawable?> = try {
@@ -235,5 +273,5 @@ class MainActivity : Activity() {
         pkg to null
     }
 
-    private class Row(val pkg: String, val label: String, val view: View, val status: TextView)
+    private class Row(val pkg: String, val label: String, val view: View, val status: TextView, val refresh: () -> Unit)
 }

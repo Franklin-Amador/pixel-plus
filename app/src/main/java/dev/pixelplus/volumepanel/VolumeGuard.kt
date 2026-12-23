@@ -1,8 +1,8 @@
 package dev.pixelplus.volumepanel
 
-import android.media.AudioAttributes
-import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import dev.pixelplus.appvolume.AudioOutput
+import dev.pixelplus.appvolume.Output
 
 /**
  * Pide confirmación antes de subir el volumen multimedia por encima del 60 %,
@@ -38,26 +38,9 @@ class VolumeGuard(private val audio: AudioManager) {
     }
 
     /** Si el audio multimedia sale ahora mismo por audífonos (con cable, USB o Bluetooth). */
-    private fun headphonesActive() =
-        audio.getAudioDevicesForAttributes(MEDIA).any { it.type in HEADPHONE_TYPES }
+    private fun headphonesActive() = AudioOutput.current(audio) == Output.HEADPHONES
 
     private companion object {
         const val LIMIT_FRACTION = 0.6
-
-        val MEDIA: AudioAttributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_MEDIA)
-            .build()
-
-        // A2DP también incluye bocinas y autos Bluetooth: Android no los distingue de unos audífonos.
-        val HEADPHONE_TYPES = setOf(
-            AudioDeviceInfo.TYPE_WIRED_HEADSET,
-            AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
-            AudioDeviceInfo.TYPE_USB_HEADSET,
-            // Algunos adaptadores USB-C a 3,5 mm se anuncian así (el Pixel 8 Pro no tiene jack).
-            AudioDeviceInfo.TYPE_USB_DEVICE,
-            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
-            AudioDeviceInfo.TYPE_BLE_HEADSET,
-            AudioDeviceInfo.TYPE_HEARING_AID,
-        )
     }
 }

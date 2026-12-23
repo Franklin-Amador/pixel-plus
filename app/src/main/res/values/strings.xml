@@ -66,11 +66,13 @@
     <string name="exclusions_title">Botones de volumen normales en…</string>
     <string name="exclusions_camera">%1$s · cámara</string>
     <string name="exclusions_save">Guardar</string>
-    <string name="app_volume_explained" formatted="false">Cada app que suena tiene su propia barra, de 0 a 200 %. El 100 % (el punto en la barra) es su volumen normal: por debajo suena más bajo que las demás y por encima más fuerte, con un limitador para que no distorsione. La barra multimedia sube o baja todo a la vez; estas ajustan cada app dentro de ese volumen.</string>
+    <string name="app_volume_explained" formatted="false">Cada app que suena tiene su propia barra, de 0 a 200 %. El 100 % (el punto en la barra) es su volumen normal: por debajo suena más bajo que las demás y por encima más fuerte, con un limitador para que no distorsione. La barra multimedia sube o baja todo a la vez; estas ajustan cada app dentro de ese volumen. Toca «Altavoz» o «Audífonos» en una app para darle un volumen distinto según por dónde suene; si no le das uno a los audífonos, usa el del altavoz.</string>
     <string name="lock_open_quick_tap">Configurar Quick Tap</string>
     <string name="size_button">Tamaño de las barras: %1$s</string>
     <string name="size_title">Tamaño de las barras</string>
     <string name="size_compact">Compacto</string>
     <string name="size_normal">Normal</string>
     <string name="size_large">Grande</string>
+    <string name="output_speaker">Altavoz</string>
+    <string name="output_headphones">Audífonos</string>
 </resources>
