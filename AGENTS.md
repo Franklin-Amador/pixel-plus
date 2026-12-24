@@ -6,6 +6,7 @@ Guía para asistentes de código que trabajen en Pixel Plus. Qué hace la app y 
 ## Forma de trabajar
 
 - Responder en español. Textos de la app, comentarios y commits, también en español.
+- No añadir líneas `Co-Authored-By` ni otra atribución a la IA en commits, tags o PR.
 - Ser franco: explicar los límites y las desventajas de cada opción, y decirlo cuando una idea no se puede hacer
   o no conviene.
 - No hay pruebas automáticas: un cambio está terminado cuando compila, **se instala** en el teléfono y se comprueba
